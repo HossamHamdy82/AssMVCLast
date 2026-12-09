@@ -2,9 +2,9 @@ using System.Reflection;
 using GymManagementSystem.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace GymManagementSystem.Data
+namespace AssMVC.Data
 {
-    public class AppDBContext : DbContext
+    public class GymDBContext : DbContext
     {
         public DbSet<Trainer> Trainers { get; set; }
         public DbSet<Member> Members { get; set; }
@@ -12,7 +12,7 @@ namespace GymManagementSystem.Data
         public DbSet<Plan> Plans { get; set; }
         public DbSet<Session> Sessions { get; set; }
 
-        public AppDBContext(DbContextOptions options) : base(options)
+        public GymDBContext(DbContextOptions options) : base(options)
         {
 
         }
@@ -23,7 +23,7 @@ namespace GymManagementSystem.Data
         }
         override protected void OnModelCreating(ModelBuilder modelBuilder)
         {
-            modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDBContext).Assembly);
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(GymDBContext).Assembly);
         }
 
     }
