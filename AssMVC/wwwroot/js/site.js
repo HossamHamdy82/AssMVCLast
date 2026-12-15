@@ -8,7 +8,7 @@
     document.querySelectorAll(".toast-r").forEach(toast => {
         const hide = () => { toast.classList.add("hide"); setTimeout(() => toast.remove(), 300); };
         toast.querySelector("button")?.addEventListener("click", hide);
-        setTimeout(hide, 4500);
+        setTimeout(hide, 3000);
     });
 
     // Confirm before submitting dangerous forms: <form data-confirm="Are you sure?">
@@ -51,3 +51,4 @@
         });
     });
 })();
+

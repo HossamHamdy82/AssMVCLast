@@ -1,19 +1,18 @@
-using AssMVC.Interfaces;
-using GymManagementSystem.Models;
+﻿using MVC_project.Entities;
 using Microsoft.EntityFrameworkCore;
-using MVC_project.Interfaces;
-using AssMVC.Data;
+using MVC_project.Abstractions;
 
 namespace MVC_project.Repositories
 {
     public class PlanRepo : GenericRepo<Plan>, IPlanRepo
     {
-        private readonly GymDBContext _context;
+        private readonly AppDBContext _context;
 
-        public PlanRepo(GymDBContext context) : base(context)
+        public PlanRepo(AppDBContext context) : base(context)
         {
             _context = context;
         }
     }
 }
 
+        

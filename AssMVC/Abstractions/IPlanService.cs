@@ -1,7 +1,7 @@
 ﻿using AssMVC.ViewModels;
 using GymManagementSystem.ViewModels;
 
-namespace MVC_project.Interfaces
+namespace MVC_project.Abstractions
 {
     public interface IPlanService
     {

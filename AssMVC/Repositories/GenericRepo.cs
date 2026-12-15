@@ -1,16 +1,15 @@
-﻿using AssMVC.Data;
-using GymManagementSystem.Models;
-using Microsoft.EntityFrameworkCore;
-using MVC_project.Interfaces;
+﻿using Microsoft.EntityFrameworkCore;
+using MVC_project.Abstractions;
+using MVC_project.Entities;
 using System.Linq.Expressions;
 
 namespace MVC_project.Repositories
 {
     public class GenericRepo<T> : IGenericRepo<T> where T : BaseEntity
     {
-        private readonly GymDBContext _context;
+        private readonly AppDBContext _context;
 
-        public GenericRepo(GymDBContext context)
+        public GenericRepo(AppDBContext context)
         {
             _context = context;
         }
@@ -62,7 +61,7 @@ namespace MVC_project.Repositories
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error updating member: {ex.Message}");
+                Console.WriteLine($"Error updating: {ex.Message}");
                 return 0;
             }
         }

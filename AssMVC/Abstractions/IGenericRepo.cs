@@ -1,6 +1,7 @@
-﻿using System.Linq.Expressions;
+﻿using MVC_project.Entities;
+using System.Linq.Expressions;
 
-namespace MVC_project.Interfaces
+namespace MVC_project.Abstractions
 {
     public interface IGenericRepo<T>
     {

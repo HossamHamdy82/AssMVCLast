@@ -1,5 +1,4 @@
-﻿using AssMVC.ViewModels.Member;
-using MVC_project.Models;
+﻿using MVC_project.Models;
 
 namespace MVC_project.Abstractions
 {
@@ -11,5 +10,6 @@ namespace MVC_project.Abstractions
         Task<UpdateMemberViewModel?> GetMemberForUpdateByIdAsync(int id, CancellationToken ct = default);
         Task<bool> UpdateMemberAsync(int id, UpdateMemberViewModel member, CancellationToken ct = default);
         Task<bool> DeleteMemberAsync(int id, CancellationToken ct = default);
+        Task<string?> GetMemberPhotoAsync(int Id, CancellationToken ct = default);
     }
 }

@@ -1,6 +1,6 @@
 ﻿using System.Linq.Expressions;
-using GymManagementSystem.Models;
-using MVC_project.Interfaces;
+using MVC_project.Entities;
+using MVC_project.Models;
 
 namespace MVC_project.Abstractions
 {

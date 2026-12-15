@@ -1,15 +1,19 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using MVC_project.Abstractions;
 using MVC_project.Models;
 
-namespace AssMVC.Controllers
+namespace MVC_project.Controllers
 {
     public class MemberController : Controller
     {
         private readonly IMemberService _memberService;
-        public MemberController(IMemberService memberService)
+        private readonly IAttachmentService _attachmentService;
+
+        public MemberController(IMemberService memberService, IAttachmentService attachmentService)
         {
             _memberService = memberService;
+            _attachmentService = attachmentService;
         }
         public async Task<IActionResult> Index()
         {
@@ -60,7 +64,7 @@ namespace AssMVC.Controllers
             }
             return View(memberDetails);
         }
-
+    
 
         [HttpPost]
         public async Task<IActionResult> Edit([FromRoute] int id, UpdateMemberViewModel member, CancellationToken ct = default)
@@ -97,6 +101,21 @@ namespace AssMVC.Controllers
             }
             TempData["SuccessMessage"] = "Member deleted successfully!";
             return RedirectToAction(nameof(Index));
+        }
+
+        public async Task<IActionResult> Picture(int Id, CancellationToken ct = default)
+        {
+            var photo = await _memberService.GetMemberPhotoAsync(Id, ct);
+            if(string.IsNullOrEmpty(photo))
+            {
+                return NotFound();
+            }
+            var file = _attachmentService.GetFile(photo, "MembersPictures");
+            if(file is null)
+            {
+                return NotFound();
+            }
+            return File(file.Value.FileStream, file.Value.ContentType);
         }
     }
 }

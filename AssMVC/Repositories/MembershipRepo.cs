@@ -1,17 +1,18 @@
-﻿using AssMVC.Data;
-using AutoMapper;
+﻿using AutoMapper;
 using GymManagementSystem.Models;
 using Microsoft.EntityFrameworkCore;
 using MVC_project.Abstractions;
+using MVC_project.Entities;
+using MVC_project.Models;
 using System.Linq.Expressions;
 
 namespace MVC_project.Repositories
 {
     public class MembershipRepo : GenericRepo<Membership>, IMembershipRepo 
     {
-        private readonly GymDBContext _Context;
+        private readonly AppDBContext _Context;
 
-        public MembershipRepo(GymDBContext dBContext) : base(dBContext)
+        public MembershipRepo(AppDBContext dBContext) : base(dBContext)
         {
             _Context = dBContext;
         }

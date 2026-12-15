@@ -1,8 +1,7 @@
-﻿using AssMVC.Interfaces;
-using AssMVC.ViewModels;
+﻿using AssMVC.ViewModels;
 using GymManagementSystem.ViewModels;
 using MVC_project.Abstractions;
-using MVC_project.Interfaces;
+using MVC_project.Models;
 using MVC_project.Repositories;
 
 namespace MVC_project.Services

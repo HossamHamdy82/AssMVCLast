@@ -1,12 +1,17 @@
-using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using MVC_project.Models;
+using System.Diagnostics;
 
-namespace GymManagementSystem.Controllers
+namespace MVC_project.Controllers
 {
     public class HomeController : Controller
     {
-        // GET: /  (default route: Home/Index)
         public IActionResult Index()
+        {
+            return View();
+        }
+
+        public IActionResult Privacy()
         {
             return View();
         }
@@ -14,8 +19,7 @@ namespace GymManagementSystem.Controllers
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
-            ViewData["RequestId"] = Activity.Current?.Id ?? HttpContext.TraceIdentifier;
-            return View();
+            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
     }
 }

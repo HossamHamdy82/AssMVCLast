@@ -10,10 +10,13 @@ namespace MVC_project.Services
     {
         private readonly IMemberRepo _memberRepo;
         private readonly IMapper _mapper;
-        public MemberService(IMemberRepo memberRepo, IMapper mapper)
+        private readonly IAttachmentService _attachmentService;
+        private const string PhotosFolder = "MembersPictures";
+        public MemberService(IMemberRepo memberRepo, IMapper mapper, IAttachmentService attachmentService)
         {
             _memberRepo = memberRepo;
             _mapper = mapper;
+            _attachmentService = attachmentService;
         }
 
         public async Task<bool> CreateMemberAsync(CreateMemberViewModel member, CancellationToken ct = default)
@@ -28,13 +31,26 @@ namespace MVC_project.Services
             {
                 return false;
             }
-            var HasMemberWithSamePhone = await _memberRepo.AnyAsync(m => m.Phone == member.PhoneNumber, ct);
+            var HasMemberWithSamePhone = await _memberRepo.AnyAsync(m => m.phoneNumber == member.PhoneNumber, ct);
             if(HasMemberWithSamePhone)
             {
                 return false;
             }
+
+            await using var PhotoStream = member.PhotoFile.OpenReadStream();
+            var photo = await _attachmentService.UploadAsync(PhotoStream, member.PhotoFile.FileName, PhotosFolder, ct);
+            if(string.IsNullOrEmpty(photo))
+            {
+                return false;
+            }
+
             var newMember = _mapper.Map<Member>(member);
+            newMember.Photo = photo;
             var result = await _memberRepo.CreateTAsync(newMember, ct);
+            if(result == 0)
+            {
+                _attachmentService.Delete(photo, PhotosFolder);
+            }
             return result != 0 ? true : false;
         }
 
@@ -45,8 +61,12 @@ namespace MVC_project.Services
             {
                 return false;
             }
-            var result = await _memberRepo.DeleteTAsync(member, ct);
-            return result > 0;
+            var result = await _memberRepo.DeleteTAsync(member, ct) > 0;
+            if(result)
+            {
+                _attachmentService.Delete(member.Photo!, PhotosFolder);
+            }
+            return result;
         }
 
         public async Task<IEnumerable<MemberViewModel>> GetAllMembersAsync(CancellationToken ct = default)
@@ -91,14 +111,14 @@ namespace MVC_project.Services
             {
                 return false;
             }
-            var IsPhoneNumberExists = await _memberRepo.AnyAsync(m => m.Phone == member.Phone && m.Id != id, ct);
+            var IsPhoneNumberExists = await _memberRepo.AnyAsync(m => m.phoneNumber == member.Phone && m.Id != id, ct);
             if (IsPhoneNumberExists)
             {
                 return false;
             }
 
             existingMember.Email = member.Email;
-            existingMember.Phone = member.Phone;
+            existingMember.phoneNumber = member.Phone;
 
             if (existingMember.Address != null)
             {
@@ -111,6 +131,11 @@ namespace MVC_project.Services
 
             var result = await _memberRepo.SaveUpdatesTAsync(ct);
             return result > 0;
+        }
+
+        public async Task<string?> GetMemberPhotoAsync(int Id, CancellationToken ct = default)
+        {
+            return await _memberRepo.GetPhotoAsync(Id, ct);
         }
     }
 }

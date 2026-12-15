@@ -1,16 +1,15 @@
 ﻿using MVC_project.Abstractions;
+using MVC_project.Entities;
 using MVC_project.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
-using GymManagementSystem.Models;
-using AssMVC.Data;
 
 namespace MVC_project.Repositories
 {
     public class MemberRepo : GenericRepo<Member>, IMemberRepo
     {
-        private readonly GymDBContext _context;
-        public MemberRepo(GymDBContext context) : base(context)
+        private readonly AppDBContext _context;
+        public MemberRepo(AppDBContext context) : base(context)
         {
             _context = context;
         }
@@ -20,6 +19,13 @@ namespace MVC_project.Repositories
             .Where(ms => ms.EndDate > DateTime.Now)
             .OrderBy(ms => ms.StartDate).Take(1)).ThenInclude(ms => ms.Plan)
             .FirstOrDefaultAsync(m => m.Id == id, ct);
+        }
+
+        public async Task<string?> GetPhotoAsync(int Id, CancellationToken ct = default)
+        {
+            return await _context.Members.AsNoTracking().Where(M => M.Id == Id)
+                                                        .Select(M => M.Photo)
+                                                        .FirstOrDefaultAsync(ct);
         }
     }
 }
