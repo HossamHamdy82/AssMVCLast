@@ -1,6 +1,7 @@
 ﻿using AssMVC.Data;
 using GymManagementSystem.Models;
 using Microsoft.EntityFrameworkCore;
+using MVC_project.Entities;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -8,7 +9,7 @@ namespace MVC_project.DataSeeding
 {
     public static class PlanDataSeeding
     {
-        public static async Task seedAsync(GymDBContext Context,string seedfilesPath,ILogger logger, CancellationToken ct = default)
+        public static async Task seedAsync(AppDBContext Context,string seedfilesPath,ILogger logger, CancellationToken ct = default)
         {
             try
             {

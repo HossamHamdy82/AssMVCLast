@@ -3,6 +3,7 @@ using MVC_project.Entities;
 using MVC_project.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
+using GymManagementSystem.Models;
 
 namespace MVC_project.Repositories
 {

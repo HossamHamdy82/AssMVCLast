@@ -2,10 +2,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace GymManagementSystem.Models
 {
-    /// <summary>
-    /// Junction entity between Member and Plan.
-    /// Has its own Id because the same member can subscribe to the same plan more than once.
-    /// </summary>
+   
     public class Membership : BaseEntity
     {
         // Attributes on the relationship

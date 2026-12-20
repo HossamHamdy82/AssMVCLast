@@ -57,7 +57,7 @@ namespace MVC_project.Services
             }
 
             var startDate = model.StartDate ?? DateTime.Now;
-            if(startDate < DateTime.Now)
+            if (startDate.Date < DateTime.Today)
             {
                 return false;
             }
@@ -87,7 +87,8 @@ namespace MVC_project.Services
 
         public async Task<IEnumerable<MembershipViewModel>> GetMembershipsAsync(CancellationToken ct = default)
         {
-            var memberships = await _membershipRepo.GetMembershipsWithPlanAndMemberAsync(null,ct);
+            var memberships = await _membershipRepo.GetMembershipsWithPlanAndMemberAsync(
+                membership => membership.EndDate > DateTime.Now, ct);
 
             return _mapper.Map<IEnumerable<MembershipViewModel>>(memberships);
         }

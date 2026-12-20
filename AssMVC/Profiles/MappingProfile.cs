@@ -1,4 +1,6 @@
-﻿using AutoMapper;
+﻿using AssMVC.ViewModels.Member;
+using AutoMapper;
+using GymManagementSystem.Models;
 using MVC_project.Entities;
 using MVC_project.Models;
 using MVC_project.Models.Session;
@@ -23,7 +25,7 @@ namespace MVC_project.Profiles
 
                 .ForMember(dest => dest.EmailAddress, opt => opt.MapFrom(src => src.Email))
 
-                .ForMember(dest => dest.DOB, opt => opt.MapFrom(src => src.DOB.ToString("dd/MM/yyyy")))
+                .ForMember(dest => dest.DOB, opt => opt.MapFrom(src => src.DateOfBirth.ToString("dd/MM/yyyy")))
 
                 .ForMember(dest => dest.Address, opt => opt.MapFrom(src =>
                         $"{src.Address.BuildingNumber} - {src.Address.Street} - {src.Address.City}"))
@@ -45,14 +47,14 @@ namespace MVC_project.Profiles
                             : src.Memberships.FirstOrDefault()!.EndDate.ToString("dd/MM/yyyy")));
 
             CreateMap<Member, UpdateMemberViewModel>()
-                .ForMember(dest => dest.Phone, opt => opt.MapFrom(src => src.phoneNumber))
+                .ForMember(dest => dest.Phone, opt => opt.MapFrom(src => src.Phone))
                 .ForMember(dest => dest.BuildingNumber, opt => opt.MapFrom(src => src.Address.BuildingNumber))
                 .ForMember(dest => dest.Street, opt => opt.MapFrom(src => src.Address.Street))
                 .ForMember(dest => dest.City, opt => opt.MapFrom(src => src.Address.City));
 
             CreateMap<CreateMemberViewModel, Member>()
-                .ForMember(dest => dest.phoneNumber, opt => opt.MapFrom(src => src.PhoneNumber))
-                .ForMember(dest => dest.Address, opt => opt.MapFrom(src => new UserAddress
+                .ForMember(dest => dest.Phone, opt => opt.MapFrom(src => src.PhoneNumber))
+                .ForMember(dest => dest.Address, opt => opt.MapFrom(src => new Address
                 {
                     BuildingNumber = src.BuildingNo,
                     Street = src.Street,
@@ -61,7 +63,7 @@ namespace MVC_project.Profiles
 
             CreateMap<Member, MemberViewModel>()
                 .ForMember(dest => dest.EmailAddress, opt => opt.MapFrom(src => src.Email))
-                .ForMember(dest => dest.PhoneNumber, opt => opt.MapFrom(src => src.phoneNumber))
+                .ForMember(dest => dest.PhoneNumber, opt => opt.MapFrom(src => src.Phone))
                 .ForMember(dest => dest.Gender, opt => opt.MapFrom(src => src.Gender.ToString()));
 
             CreateMap<Member, MemberSelectViewModel>();   
@@ -78,24 +80,24 @@ namespace MVC_project.Profiles
         private void TrainerMapping()
         {
             CreateMap<Trainer, IndexViewModel>()
-                    .ForMember(dest => dest.PhoneNumber, opt => opt.MapFrom(src => src.phoneNumber))
-                    .ForMember(dest => dest.Specialities, opt => opt.MapFrom(src => src.Specialities.ToString()))
+                    .ForMember(dest => dest.PhoneNumber, opt => opt.MapFrom(src => src.Phone))
+                    .ForMember(dest => dest.Specialities, opt => opt.MapFrom(src => src.Specialties.ToString()))
                     .ForMember(dest => dest.Address, opt => opt.MapFrom(src =>
                             $"{src.Address.BuildingNumber} - {src.Address.Street} - {src.Address.City}"));
 
             CreateMap<Trainer, DetailsViewModel>()
-                .ForMember(dest => dest.PhoneNumber, opt => opt.MapFrom(src => src.phoneNumber))
-                .ForMember(dest => dest.Specialities, opt => opt.MapFrom(src => src.Specialities.ToString()))
+                .ForMember(dest => dest.PhoneNumber, opt => opt.MapFrom(src => src.Phone))
+                .ForMember(dest => dest.Specialities, opt => opt.MapFrom(src => src.Specialties.ToString()))
                 .ForMember(dest => dest.Address, opt => opt.MapFrom(src =>
                         $"{src.Address.BuildingNumber} - {src.Address.Street} - {src.Address.City}"))
                 .ForMember(dest => dest.Gender, opt => opt.MapFrom(src => src.Gender.ToString()))
-                .ForMember(dest => dest.DateOfBirth, opt => opt.MapFrom(src => src.DOB.ToString("dd/MM/yyyy")))
+                .ForMember(dest => dest.DateOfBirth, opt => opt.MapFrom(src => src.DateOfBirth.ToString("dd/MM/yyyy")))
                 .ForMember(dest => dest.HireDate, opt => opt.MapFrom(src => src.HireDate.ToString("dd/MM/yyyy")));
 
             CreateMap<CreateViewModel, Trainer>()
-                        .ForMember(dest => dest.phoneNumber, opt => opt.MapFrom(src => src.PhoneNumber))
-                        .ForMember(dest => dest.DOB, opt => opt.MapFrom(src => src.DateOfBirth))
-                        .ForMember(dest => dest.Address, opt => opt.MapFrom(src => new UserAddress
+                        .ForMember(dest => dest.Phone, opt => opt.MapFrom(src => src.PhoneNumber))
+                        .ForMember(dest => dest.DateOfBirth, opt => opt.MapFrom(src => src.DateOfBirth))
+                        .ForMember(dest => dest.Address, opt => opt.MapFrom(src => new Address
                         {
                             BuildingNumber = src.BuildingNumber,
                             Street = src.Street,
@@ -103,16 +105,17 @@ namespace MVC_project.Profiles
                         }));
 
             CreateMap<Trainer, UpdateTrainerViewModel>()
-                .ForMember(dest => dest.PhoneNumber, opt => opt.MapFrom(src => src.phoneNumber))
-                .ForMember(dest => dest.Speciality, opt => opt.MapFrom(src => src.Specialities))
+                .ForMember(dest => dest.PhoneNumber, opt => opt.MapFrom(src => src.Phone))
+                .ForMember(dest => dest.Speciality, opt => opt.MapFrom(src => src.Specialties))
                 .ForMember(dest => dest.BuildingNumber, opt => opt.MapFrom(src => src.Address.BuildingNumber))
                 .ForMember(dest => dest.Street, opt => opt.MapFrom(src => src.Address.Street))
                 .ForMember(dest => dest.City, opt => opt.MapFrom(src => src.Address.City));
 
             CreateMap<UpdateTrainerViewModel, Trainer>()
-                .ForMember(dest => dest.phoneNumber, opt => opt.MapFrom(src => src.PhoneNumber))
-                .ForMember(dest => dest.Specialities, opt => opt.MapFrom(src => src.Speciality))
-                .ForMember(dest => dest.Address, opt => opt.MapFrom(src => new UserAddress
+                .ForMember(dest => dest.Name, opt => opt.Ignore())
+                .ForMember(dest => dest.Phone, opt => opt.MapFrom(src => src.PhoneNumber))
+                .ForMember(dest => dest.Specialties, opt => opt.MapFrom(src => src.Speciality))
+                .ForMember(dest => dest.Address, opt => opt.MapFrom(src => new Address
                 {
                     BuildingNumber = src.BuildingNumber,
                     Street = src.Street,
@@ -138,23 +141,26 @@ namespace MVC_project.Profiles
                 .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
                 .ForMember(dest => dest.TrainerName, opt => opt.MapFrom(src => src.Trainer.Name))
                 .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.Description))
-                .ForMember(dest => dest.StartTime, opt => opt.MapFrom(src => src.StartTime))
-                .ForMember(dest => dest.EndTime, opt => opt.MapFrom(src => src.EndTime))
+                .ForMember(dest => dest.StartTime, opt => opt.MapFrom(src => src.StartDate))
+                .ForMember(dest => dest.EndTime, opt => opt.MapFrom(src => src.EndDate))
                 .ForMember(dest => dest.Capacity, opt => opt.MapFrom(src => src.Capacity))
-                .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.StartTime > DateTime.Now ? "Upcoming" : "Active"))
-                .ForMember(dest => dest.Duration, opt => opt.MapFrom(src => src.EndTime - src.StartTime));
+                .ForMember(dest => dest.Duration, opt => opt.MapFrom(src => src.EndDate - src.StartDate));
 
             CreateMap<Trainer, TrainerSelectViewModel>()
                 .ForMember(dest => dest.TrainerId, opt => opt.MapFrom(src => src.Id))
                 .ForMember(dest => dest.TrainerName, opt => opt.MapFrom(src => src.Name));
 
+            CreateMap<Session, EditSessionViewModel>()
+                .ForMember(dest => dest.StartDate, opt => opt.MapFrom(src => src.StartDate))
+                .ForMember(dest => dest.EndDate, opt => opt.MapFrom(src => src.EndDate));
+
             CreateMap<CreateSessionViewModel, Session>()
-                .ForMember(dest => dest.StartTime, opt => opt.MapFrom(src => src.StartDate))
-                .ForMember(dest => dest.EndTime, opt => opt.MapFrom(src => src.EndDate));
+                .ForMember(dest => dest.StartDate, opt => opt.MapFrom(src => src.StartDate))
+                .ForMember(dest => dest.EndDate, opt => opt.MapFrom(src => src.EndDate));
 
             CreateMap<EditSessionViewModel, Session>()
-                .ForMember(dest => dest.StartTime, opt => opt.MapFrom(src => src.StartDate))
-                .ForMember(dest => dest.EndTime, opt => opt.MapFrom(src => src.EndDate));
+                .ForMember(dest => dest.StartDate, opt => opt.MapFrom(src => src.StartDate))
+                .ForMember(dest => dest.EndDate, opt => opt.MapFrom(src => src.EndDate));
         }
     }
 }

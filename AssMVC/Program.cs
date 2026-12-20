@@ -1,7 +1,9 @@
-using AssMVC.Data;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MVC_project.Abstractions;
+using MVC_project.Entities;
+using MVC_project.MailHelper;
 using MVC_project.Profiles;
 using MVC_project.Repositories;
 using MVC_project.Services;
@@ -14,9 +16,10 @@ namespace MVC_project
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            builder.Services.AddControllersWithViews();
+            builder.Services.AddControllersWithViews(options =>
+                options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 
-            builder.Services.AddDbContext<GymDBContext>(options =>
+            builder.Services.AddDbContext<AppDBContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
             );
 
@@ -32,14 +35,32 @@ namespace MVC_project
             builder.Services.AddScoped<ISessionService, SessionService>();
             builder.Services.AddScoped(typeof(IGenericRepo<>), typeof(GenericRepo<>));
             builder.Services.AddScoped<IAttachmentService, AttachmentService>();
+            builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+            {
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.User.RequireUniqueEmail = true;
+                options.Password.RequiredLength = 6;
+            }).AddEntityFrameworkStores<AppDBContext>().AddDefaultTokenProviders();
 
-            builder.Services.AddControllersWithViews(options =>
-                options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()
-            ));
+            builder.Services.ConfigureApplicationCookie(options =>
+            {
+                options.LoginPath = "/Account/login";
+                options.AccessDeniedPath = "/Account/AccessDenied";
+            });
 
             builder.Services.AddAutoMapper(Config =>
                     Config.AddProfile(new mappingProfile())
             );
+
+            builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
+            {
+                options.TokenLifespan = TimeSpan.FromHours(2);
+            });
+
+            builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("MailSettings"));
+
+            builder.Services.AddScoped<IEmailService, EmailService>();
 
             var app = builder.Build();
 

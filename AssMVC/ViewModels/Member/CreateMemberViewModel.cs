@@ -1,9 +1,14 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using GymManagementSystem.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace MVC_project.Models
 {
     public class CreateMemberViewModel
     {
+        [Display(Name = "Profile Photo")]
+        [Required(ErrorMessage = "The Photo is required")]
+        public IFormFile? PhotoFile { get; set; }
+
         [Required(ErrorMessage = "Name is required")]
         [StringLength(100, ErrorMessage = "Name cannot exceed 100 characters")]
         [RegularExpression(@"^[a-zA-Z\s]+$", ErrorMessage = "Name can only contain letters and spaces")]

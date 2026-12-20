@@ -18,11 +18,11 @@
         <div>
             @if (!members.Any())
             {
-                <span>Every member already has an active or upcoming membership. <a asp-controller="Member" asp-action="Create">Add a new member</a>.</span>
+                <span>No members are registered yet. <a asp-controller="Member" asp-action="Create">Add a member</a> first.</span>
             }
             else
             {
-                <span>There are no active plans. <a asp-controller="Plan" asp-action="Index">Activate a plan</a> first.</span>
+                <span>There are no active plans. <a asp-controller="Plan" asp-action="GetAll">Activate a plan</a> first.</span>
             }
         </div>
     </div>
@@ -33,7 +33,7 @@
 
     <div class="form-section">
         <h2 class="form-section-title">Membership details</h2>
-        <p class="form-section-hint">Only members without a current membership, and only active plans, are listed.</p>
+        <p class="form-section-hint">Active plans are listed. If a member already has an active or upcoming membership, this one starts after it ends.</p>
         <div class="form-grid">
             <div class="field">
                 <label asp-for="MemberId"></label>

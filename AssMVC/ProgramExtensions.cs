@@ -1,6 +1,7 @@
-﻿using AssMVC.Data;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MVC_project.DataSeeding;
+using MVC_project.Entities;
 
 namespace MVC_project
 {
@@ -9,7 +10,7 @@ namespace MVC_project
         public static async Task MigrateAndSeedAsync(this WebApplication app)
         {
             using var scope = app.Services.CreateScope();
-            var Context = scope.ServiceProvider.GetRequiredService<GymDBContext>();
+            var Context = scope.ServiceProvider.GetRequiredService<AppDBContext>();
             var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
             var pendingMigrations = (await Context.Database.GetPendingMigrationsAsync()).ToList();
 
@@ -20,6 +21,10 @@ namespace MVC_project
             }
             var seedfilesPath = Path.Combine(app.Environment.ContentRootPath, "wwwroot", "Files");
             await PlanDataSeeding.seedAsync(Context, seedfilesPath, logger);
+
+            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+            var RoleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+            await IdentityDataSeeding.SeedIdentityAsync(RoleManager, userManager, logger);
         }
     }
 }

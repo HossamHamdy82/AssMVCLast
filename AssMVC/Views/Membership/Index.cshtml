@@ -66,7 +66,7 @@
                             <td>
                                 <div class="person">
                                     <img class="avatar" src="@Url.Action("Picture", "Member", new { id = item.MemberId })" alt="" loading="lazy" onerror="this.onerror=null;this.src='@Url.Content("~/images/default-avatar.png")'" />
-                                    <a class="person-name" asp-controller="Member" asp-action="Details" asp-route-id="@item.MemberId">@item.MemberName</a>
+                                    <a class="person-name" asp-controller="Member" asp-action="MemberDetails" asp-route-id="@item.MemberId">@item.MemberName</a>
                                 </div>
                             </td>
                             <td class="fw-800" style="color:var(--route-navy)">@item.PlanName</td>

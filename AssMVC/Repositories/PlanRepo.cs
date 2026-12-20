@@ -1,6 +1,7 @@
 ﻿using MVC_project.Entities;
 using Microsoft.EntityFrameworkCore;
 using MVC_project.Abstractions;
+using GymManagementSystem.Models;
 
 namespace MVC_project.Repositories
 {

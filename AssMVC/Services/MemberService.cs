@@ -1,7 +1,6 @@
-﻿using AssMVC.ViewModels.Member;
-using AutoMapper;
-using GymManagementSystem.Models;
+﻿using AutoMapper;
 using MVC_project.Abstractions;
+using MVC_project.Entities;
 using MVC_project.Models;
 
 namespace MVC_project.Services
@@ -11,12 +10,14 @@ namespace MVC_project.Services
         private readonly IMemberRepo _memberRepo;
         private readonly IMapper _mapper;
         private readonly IAttachmentService _attachmentService;
+        private readonly IMembershipRepo _membershipRepo;
         private const string PhotosFolder = "MembersPictures";
-        public MemberService(IMemberRepo memberRepo, IMapper mapper, IAttachmentService attachmentService)
+        public MemberService(IMemberRepo memberRepo, IMapper mapper, IAttachmentService attachmentService, IMembershipRepo membershipRepo)
         {
             _memberRepo = memberRepo;
             _mapper = mapper;
             _attachmentService = attachmentService;
+            _membershipRepo = membershipRepo;
         }
 
         public async Task<bool> CreateMemberAsync(CreateMemberViewModel member, CancellationToken ct = default)
@@ -33,6 +34,11 @@ namespace MVC_project.Services
             }
             var HasMemberWithSamePhone = await _memberRepo.AnyAsync(m => m.phoneNumber == member.PhoneNumber, ct);
             if(HasMemberWithSamePhone)
+            {
+                return false;
+            }
+
+            if (member.PhotoFile is null || member.PhotoFile.Length == 0)
             {
                 return false;
             }
@@ -61,6 +67,11 @@ namespace MVC_project.Services
             {
                 return false;
             }
+            if (await _membershipRepo.AnyAsync(m => m.MemberId == id && m.EndDate > DateTime.Now, ct))
+            {
+                return false;
+            }
+
             var result = await _memberRepo.DeleteTAsync(member, ct) > 0;
             if(result)
             {

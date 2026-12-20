@@ -19,29 +19,34 @@ namespace MVC_project.Services
 
         public async Task<string> CreateSessionAsync(CreateSessionViewModel model, CancellationToken ct = default)
         {
-            var SessionTrainer = await _sessionRepo.GetAllTsAsync(s => s.TrainerId == model.TrainerId, ct);
-            if(SessionTrainer is not null)
+            if (!model.StartDate.HasValue || model.StartDate.Value <= DateTime.Now)
             {
-                foreach (var trainer in SessionTrainer)
-                {
-                    if(model.StartDate >= trainer.StartTime && model.StartDate <= trainer.EndTime &&
-                        model.EndDate >= trainer.StartTime && model.EndDate <= trainer.EndTime) // A trainer can only be assigned to one session at the same time. 
-                    {
-                         return "Cannot create session: Trainer is already assigned to a session at this time interval.";
-                    }
-                }
+                return "Session start date must be in the future.";
             }
-            if(model.StartDate >= model.EndDate)
+
+            var startDate = model.StartDate.Value;
+            if (startDate >= model.EndDate)
             {
-                return "Cannot create session: Start date must be earlier than end date.";
+                return "Session end date must be later than its start date.";
             }
+
+            if (await _trainerRepo.GetTByIdAsync(model.TrainerId, false, ct) is null)
+            {
+                return "Please select a valid trainer.";
+            }
+
+            var conflictingSessions = await _sessionRepo.GetAllTsAsync(
+                session => session.TrainerId == model.TrainerId &&
+                           session.StartTime < model.EndDate &&
+                           session.EndTime > startDate, ct);
+            if (conflictingSessions.Any())
+            {
+                return "Trainer is already assigned to a session during that time.";
+            }
+
             var session = _mapper.Map<Session>(model);
             var result = await _sessionRepo.CreateTAsync(session, ct);
-            if (result > 0)
-            {
-                return "Session Added Successfully";
-            }
-            return "Failed to create session";
+            return result > 0 ? "Session Added Successfully" : "Failed to create session";
         }
 
         public async Task<string> DeleteSessionAsync(int id, CancellationToken ct = default)
@@ -68,37 +73,43 @@ namespace MVC_project.Services
         public async Task<string> EditSessionAsync(EditSessionViewModel model, CancellationToken ct = default)
         {
             var session = await _sessionRepo.GetSessionWithTrainerAsync(model.Id, true, ct);
-            if(session is null)
+            if (session is null)
             {
                 return "Session is not found";
             }
             if (session.StartTime <= DateTime.Now)
-                return "Only upcoming sessions can be updated.";
-
-            var SessionTrainer = await _sessionRepo.GetAllTsAsync(s => s.Id != model.Id && s.TrainerId == model.TrainerId &&
-                                                                                           s.StartTime < model.EndDate &&
-                                                                                           s.EndTime > model.StartDate, ct);
-            if(SessionTrainer.Any())
             {
-                return "Cannot Update session: Trainer is already assigned to another session at this time interval.";
+                return "Only upcoming sessions can be updated.";
             }
-
+            if (model.StartDate <= DateTime.Now)
+            {
+                return "Session start date must be in the future.";
+            }
             if (model.StartDate >= model.EndDate)
             {
-                return "Cannot Update session: Start date must be earlier than end date.";
+                return "Session end date must be later than its start date.";
             }
-           
+            if (await _trainerRepo.GetTByIdAsync(model.TrainerId, false, ct) is null)
+            {
+                return "Please select a valid trainer.";
+            }
+
+            var conflictingSessions = await _sessionRepo.GetAllTsAsync(
+                other => other.Id != model.Id && other.TrainerId == model.TrainerId &&
+                         other.StartTime < model.EndDate && other.EndTime > model.StartDate, ct);
+
+            if (conflictingSessions?.Any() == true)
+            {
+                return "Trainer is already assigned to a session during that time.";
+            }
+
             session.Description = model.Description.Trim();
             session.TrainerId = model.TrainerId;
             session.StartTime = model.StartDate;
             session.EndTime = model.EndDate;
             session.UpdatedAt = DateTime.Now;
             var result = await _sessionRepo.SaveUpdatesTAsync(ct);
-            if (result > 0)
-            {
-                return "Session Updated Successfully";
-            }
-            return "Failed to update session";
+            return result > 0 ? "Session Updated Successfully" : "Failed to update session";
         }
 
         public async Task<IEnumerable<SessionsViewModel>> GetAllSessionsWithTrainersAsync(CancellationToken ct = default)
@@ -107,16 +118,22 @@ namespace MVC_project.Services
             return _mapper.Map<IEnumerable<SessionsViewModel>>(sessions);
         }
 
-        public async Task<SessionsViewModel> GetSessionByIdAsync(int sessionId, CancellationToken ct = default)
+        public async Task<SessionsViewModel?> GetSessionByIdAsync(int sessionId, CancellationToken ct = default)
         {
             var session = await _sessionRepo.GetSessionWithTrainerAsync(sessionId, false, ct);
-            return _mapper.Map<SessionsViewModel>(session);
+            return session is null ? null : _mapper.Map<SessionsViewModel>(session);
         }
 
-        public async Task<SessionDetailsViewModel> GetSessionDetailsByIdAsync(int sessionId, CancellationToken ct = default)
+        public async Task<SessionDetailsViewModel?> GetSessionDetailsByIdAsync(int sessionId, CancellationToken ct = default)
         {
-            var session = await _sessionRepo.GetSessionWithTrainerAsync(sessionId,false, ct);
-            return _mapper.Map<SessionDetailsViewModel>(session);
+            var session = await _sessionRepo.GetSessionWithTrainerAsync(sessionId, false, ct);
+            return session is null ? null : _mapper.Map<SessionDetailsViewModel>(session);
+        }
+
+        public async Task<EditSessionViewModel?> GetSessionForEditAsync(int sessionId, CancellationToken ct = default)
+        {
+            var session = await _sessionRepo.GetSessionWithTrainerAsync(sessionId, false, ct);
+            return session is null ? null : _mapper.Map<EditSessionViewModel>(session);
         }
 
         public async Task<IEnumerable<TrainerSelectViewModel>> GetTrainersForSelectAsync(CancellationToken ct = default)
@@ -124,7 +141,5 @@ namespace MVC_project.Services
             var trainers = await _trainerRepo.GetAllTsAsync(null,ct);
             return _mapper.Map<IEnumerable<TrainerSelectViewModel>>(trainers);
         }
-
-        
     }
 }

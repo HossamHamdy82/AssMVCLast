@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using GymManagementSystem.Models;
+using Microsoft.EntityFrameworkCore;
 using MVC_project.Abstractions;
 using MVC_project.Entities;
 using System.Linq.Expressions;

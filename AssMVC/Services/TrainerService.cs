@@ -28,8 +28,10 @@ namespace MVC_project.Services
             {
                 return false;
             }
-            var result = await _trainerRepo.CreateTAsync(_mapper.Map<Trainer>(model), ct);
-            return true;
+            var trainer = _mapper.Map<Trainer>(model);
+            trainer.HireDate = DateTime.Today;
+            var result = await _trainerRepo.CreateTAsync(trainer, ct);
+            return result > 0;
         }
 
         public async Task<bool> DeleteTrainerAsync(int trainerId, CancellationToken ct = default)
@@ -41,8 +43,7 @@ namespace MVC_project.Services
             if(await _trainerRepo.HasFutureSessionsAsync(trainerId, ct))
                 return false;
 
-            await _trainerRepo.DeleteTAsync(trainer, ct);
-            return true;
+            return await _trainerRepo.DeleteTAsync(trainer, ct) > 0;
         }
 
         public async Task<IEnumerable<IndexViewModel>> GetAllTrainersAsync(CancellationToken ct)
@@ -66,21 +67,26 @@ namespace MVC_project.Services
         public async Task<bool> UpdateTrainerAsync(int id, UpdateTrainerViewModel model, CancellationToken ct = default)
         {
             var trainer = await _trainerRepo.GetTByIdAsync(id, true, ct);
-
-            var IsEmailExists = await _trainerRepo.AnyAsync(t => t.Email == model.Email, ct);
-            if(IsEmailExists)
+            if (trainer == null)
             {
                 return false;
             }
-            var IsPhoneExists = await _trainerRepo.AnyAsync(t => t.phoneNumber == model.PhoneNumber, ct);
-            if(IsPhoneExists)
+
+            var IsEmailExists = await _trainerRepo.AnyAsync(t => t.Id != id && t.Email == model.Email, ct);
+            if (IsEmailExists)
+            {
+                return false;
+            }
+
+            var IsPhoneExists = await _trainerRepo.AnyAsync(t => t.Id != id && t.phoneNumber == model.PhoneNumber, ct);
+            if (IsPhoneExists)
             {
                 return false;
             }
 
             _mapper.Map(model, trainer);
-            await _trainerRepo.SaveUpdatesTAsync(ct);
-            return true;
+            trainer.UpdatedAt = DateTime.Now;
+            return await _trainerRepo.SaveUpdatesTAsync(ct) > 0;
         }
     }
 }

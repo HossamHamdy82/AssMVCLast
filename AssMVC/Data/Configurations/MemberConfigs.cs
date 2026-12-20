@@ -1,20 +1,26 @@
-using GymManagementSystem.Models;
+﻿using GymManagementSystem.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using MVC_project.Entities;
 
-namespace GymManagementSystem.Data.Configurations
+namespace MVC_project.Configurations
 {
-    public class MemberConfiguration : GymUserConfiguration<Member>
+    public class MemberConfigs : GymUserConfig<Member>
     {
-        protected override string TableName => "Members";
-
         public override void Configure(EntityTypeBuilder<Member> builder)
         {
             base.Configure(builder);
 
-            builder.Property(x => x.CreatedAt)
+            builder.HasKey(m => m.Id);
+
+            builder.Property(m => m.CreatedAt)
                    .HasColumnName("JoinDate")
                    .HasDefaultValueSql("GETDATE()");
+
+            builder.Property(m => m.Photo)
+                   .IsRequired(false);
         }
+
+
     }
 }
