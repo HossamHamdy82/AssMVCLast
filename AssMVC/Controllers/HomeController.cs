@@ -1,8 +1,8 @@
-using AssMVC.Models;
 using Microsoft.AspNetCore.Mvc;
+using MVC_project.Models;
 using System.Diagnostics;
 
-namespace AssMVC.Controllers
+namespace MVC_project.Controllers
 {
     public class HomeController : Controller
     {
